@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="header-box">
+
+        <div>
+            <h4>📊 Baholash jurnali</h4>
+            <small>Talabalar natijalari</small>
+        </div>
+
+        <div class="badge-box">
+            <i class="fa-solid fa-users"></i>
+            {{ students|length }} ta
+        </div>
+
+    </div>
+
+    <!-- GENERATE BUTTON -->
+    <form method="POST" action="{% url 'generate_final_questions' %}">
+        {% csrf_token %}
+        <button class="generate-btn">
+            ⚡ Yakuniy nazoratni yaratish
+        </button>
+    </form>
+
+    <!-- TABLE -->
+    <form method="POST" action="{% url 'save_grades' %}">
+        {% csrf_token %}
+
+        <div class="card-box">
+
+            {% for student in students %}
+            <div class="student-row">
+
+                <!-- LEFT -->
+                <div class="student-left">
+
+                    <div class="avatar">
+                        {{ student.username|first|upper }}
+                    </div>
+
+                    <div>
+                        <div class="name">
+                            {{ student.get_full_name|default:student.username }}
+                        </div>
+                        <div class="sub">
+                            ID: #{{ student.id }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT -->
+                <div class="student-right">
+
+                    {% if student.midterm_score %}
+                        <div class="score-locked">
+                            🔒 {{ student.midterm_score }}
+                        </div>
+                    {% else %}
+                        <input type="number"
+                            name="grade_{{ student.id }}"
+                            class="score-input"
+                            min="2" max="5"
+                            placeholder="Ball">
+                    {% endif %}
+
+                </div>
+
+            </div>
+            {% empty %}
+                <div class="empty">Hech qanday student yo‘q</div>
+            {% endfor %}
+
+        </div>
+
+        <!-- SAVE -->
+        <div class="save-box">
+            <button class="save-btn">
+                💾 Saqlash
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<!-- STYLE -->
+<style>
+
+body {
+    background: #f4f6fb;
+}
+
+/* HEADER */
+.header-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.badge-box {
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 12px;
+}
+
+/* BUTTON */
+.generate-btn {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+}
+
+/* CARD */
+.card-box {
+    background: white;
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+/* ROW */
+.student-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.student-row:hover {
+    background: #f9fafb;
+}
+
+/* LEFT */
+.student-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    background: #6366f1;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.name {
+    font-weight: 600;
+}
+
+.sub {
+    font-size: 12px;
+    color: gray;
+}
+
+/* RIGHT */
+.score-input {
+    width: 80px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+.score-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+
+/* DONE */
+.score-done {
+    background: #ecfdf5;
+    color: #059669;
+    padding: 6px 12px;
+    border-radius: 10px;
+}
+
+/* SAVE */
+.save-box {
+    margin-top: 15px;
+    text-align: right;
+}
+
+.save-btn {
+    background: linear-gradient(135deg, #22c55e, #4ade80);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: none;
+}
+
+/* EMPTY */
+.empty {
+    text-align: center;
+    padding: 20px;
+    color: gray;
+}
+
+</style>
+
+{% endblock %}

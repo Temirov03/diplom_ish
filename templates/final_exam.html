@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="exam-header mb-4">
+        <h2>📘 Yakuniy nazorat savollari</h2>
+        <p>Quyidagi savollarga javob yozing</p>
+    </div>
+
+    <!-- QUESTIONS TEXT -->
+    <!-- FORM -->
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if questions_list %}
+            {% for q in questions_list %}
+                <div class="question-card">
+                    <div class="question-title">
+                        <span></span> {{ q }}
+                    </div>
+
+                    <textarea name="answers"
+                              placeholder="Javobingizni yozing..."
+                              required></textarea>
+                </div>
+            {% endfor %}
+
+            <div class="text-end mt-3">
+                <button type="submit" class="submit-btn">
+                    🚀 Yuborish
+                </button>
+            </div>
+
+        {% else %}
+            <div class="alert-box">
+                ❗ Savollar topilmadi
+            </div>
+        {% endif %}
+    </form>
+
+</div>
+
+<style>
+
+/* HEADER */
+.exam-header h2 {
+    font-weight: 700;
+}
+
+.exam-header p {
+    color: #6b7280;
+}
+
+/* PREVIEW */
+.questions-preview {
+    background: #f9fafb;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+}
+
+/* CARD */
+.question-card {
+    background: white;
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+.question-card:hover {
+    transform: translateY(-2px);
+}
+
+/* TITLE */
+.question-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+/* TEXTAREA */
+textarea {
+    width: 100%;
+    min-height: 100px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    padding: 10px;
+    transition: 0.2s;
+}
+
+textarea:focus {
+    border-color: #6366f1;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+
+/* BUTTON */
+.submit-btn {
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* ALERT */
+.alert-box {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+</style>
+
+{% endblock %}

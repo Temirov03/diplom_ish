@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+
+<div class="row g-3">
+
+    <!-- LEFT PANEL -->
+    <div class="col-lg-4">
+        <div class="profile-card">
+
+            <div class="avatar">
+                {{ user.username|first|upper }}
+            </div>
+
+            <h5>{{ user.get_full_name|default:user.username }}</h5>
+            <small class="text-muted">Talaba • ID #{{ user.id }}</small>
+
+            <div class="teacher-box">
+                <span>O‘qituvchi</span>
+                <strong>{{ user.teacher.get_full_name|default:"—" }}</strong>
+            </div>
+
+            <!-- 🔥 STAT -->
+            <div class="stats-mini">
+
+                <div>
+                    <b>{{ tasks|length }}</b>
+                    <span>Vazifa</span>
+                </div>
+
+                <div><p>Sizning oraliq natijangiz : </p>
+                    {% if user.midterm_score %}
+                        <b class="grade success">⭐ {{ user.midterm_score }}</b>
+                    {% else %}
+                        <b class="grade empty">0</b>
+                    {% endif %}
+                    <span>Baho</span>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="col-lg-8">
+
+        <!-- 🔥 YAKUNIY NAZORAT -->
+        {% if submission and submission.final_questions %}
+        <div class="ai-card mb-3">
+            <div >
+                Sizning vazifalaringiz !!!
+            </div>
+        </div>
+        {% else %}
+        <div class="ai-card danger mb-3">
+            ❗ Sizda hali yakuniy nazorat yo‘q
+        </div>
+        {% endif %}
+
+        <!-- TASKS -->
+        <div class="task-card">
+
+            <div class="task-header">
+                <span>📋 Vazifalar</span>
+                <small>{{ tasks|length }} ta</small>
+            </div>
+
+            {% for task in tasks %}
+            <div class="task-row">
+
+                <div class="task-info">
+                    <b>{{ task.title }}</b>
+                    <small>{{ task.description }}</small>
+                </div>
+
+                <div class="task-date">
+                    {{ task.deadline|date:"d.m.Y" }}
+                </div>
+
+                <div class="task-action">
+
+                    {% if task.deadline < now %}
+                        <span class="status red">Tugagan</span>
+
+                    {% elif task.id in submitted_task_ids %}
+                        <span class="status gray">✔ Topshirildi</span>
+
+                    {% else %}
+                        <a href="{% url 'submit_task' task.id %}" class="btn-submit">
+                            Topshirish
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+            {% empty %}
+            <div class="empty">Vazifalar yo‘q</div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<style>
+
+/* PROFILE */
+.profile-card {
+    background: white;
+    padding: 18px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+.avatar {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: auto;
+}
+
+.teacher-box {
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+/* STATS */
+.stats-mini {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 10px;
+}
+
+.grade {
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+
+.grade.success {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.grade.empty {
+    background: #f3f4f6;
+}
+
+/* AI CARD */
+.ai-card {
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    padding: 12px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.ai-card.danger {
+    background: #fee2e2;
+    color: red;
+}
+
+/* TASK CARD */
+.task-card {
+    background: white;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+/* TASK ROW */
+.task-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.task-row:hover {
+    background: #f9fafb;
+}
+
+/* STATUS */
+.status {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 10px;
+}
+
+.status.red {
+    background: #fee2e2;
+    color: red;
+}
+
+.status.gray {
+    background: #e5e7eb;
+}
+
+/* BUTTON */
+.btn-submit {
+    background: #3b82f6;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+/* EMPTY */
+.empty {
+    text-align: center;
+    padding: 20px;
+    color: gray;
+}
+
+</style>
+
+{% endblock %}

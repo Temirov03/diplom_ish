@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-3">
+
+    <!-- HEADER -->
+    <div class="header mb-3">
+        <div>
+            <h5>
+                <i class="fa-solid fa-chart-line"></i>
+                Tizim statistikasi
+            </h5>
+            <small>Umumiy ko‘rsatkichlar</small>
+        </div>
+    </div><br><br>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+
+        <!-- STUDENTS -->
+        <div class="stat-card">
+            <div class="info">
+                <span>O‘quvchilar</span>
+                <h3>{{ student_count }}</h3>
+            </div>
+            <div class="icon blue">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+        </div>
+
+        <!-- TEACHERS -->
+        <div class="stat-card">
+            <div class="info">
+                <span>O‘qituvchilar</span>
+                <h3>{{ teacher_count }}</h3>
+            </div>
+            <div class="icon green">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+        </div>
+
+        <!-- TASKS -->
+        <div class="stat-card">
+            <div class="info">
+                <span>Vazifalar</span>
+                <h3>{{ task_count }}</h3>
+            </div>
+            <div class="icon orange">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+        </div>
+
+        <!-- PLAGIARISM -->
+        <div class="stat-card">
+            <div class="info">
+                <span>Plagiat</span>
+                <h3>{{ avg_plagiarism|floatformat:1 }}%</h3>
+            </div>
+            <div class="icon red">
+                <i class="fa-solid fa-clone"></i>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* BACKGROUND */
+body {
+    background: #f5f7fb;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h5 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.header small {
+    color: #6b7280;
+}
+
+/* GRID */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+/* CARD */
+.stat-card {
+    background: white;
+    padding: 14px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+    transition: 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+/* TEXT */
+.info span {
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.info h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* ICON */
+.icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* COLORS */
+.blue { background: #eff6ff; color: #3b82f6; }
+.green { background: #ecfdf5; color: #10b981; }
+.orange { background: #fff7ed; color: #f59e0b; }
+.red { background: #fef2f2; color: #ef4444; }
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+{% endblock %}

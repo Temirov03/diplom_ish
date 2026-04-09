@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-3">
+
+    <div class="form-card">
+
+        <!-- HEADER -->
+        <h5>
+            <i class="fa-solid fa-user-plus"></i>
+            Yangi talaba qo‘shish
+        </h5>
+
+        <!-- FORM -->
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+
+                <label>{{ field.label }}</label>
+
+                <div class="input-box">
+
+                    {{ field }}
+
+                    {% if field.name == "password" or field.name == "password1" or field.name == "password2" %}
+                    <i class="fa-solid fa-eye toggle-password"></i>
+                    {% endif %}
+
+                </div>
+
+                {% if field.errors %}
+                <div class="error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Saqlash
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- SCRIPT -->
+<script>
+document.querySelectorAll('.toggle-password').forEach(icon => {
+    icon.addEventListener('click', function() {
+
+        let input = this.parentElement.querySelector('input');
+
+        if (input.type === "password") {
+            input.type = "text";
+            this.classList.replace("fa-eye", "fa-eye-slash");
+        } else {
+            input.type = "password";
+            this.classList.replace("fa-eye-slash", "fa-eye");
+        }
+
+    });
+});
+</script>
+
+<style>
+
+/* BACKGROUND */
+body {
+    background: #f5f7fb;
+}
+
+/* CARD */
+.form-card {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+/* HEADER */
+.form-card h5 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+/* FORM */
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+
+/* INPUT */
+.input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #f9fafb;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.input-box input,
+.input-box select,
+.input-box textarea {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+}
+
+/* PASSWORD ICON */
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+/* FOCUS */
+.input-box:focus-within {
+    border-color: #6366f1;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+
+/* ERROR */
+.error {
+    color: #ef4444;
+    font-size: 12px;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* BUTTON */
+.submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-1px);
+}
+
+</style>
+
+{% endblock %}

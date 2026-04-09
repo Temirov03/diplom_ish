@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .form-card {
+        border-radius: 20px;
+        overflow: hidden;
+        background: white;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        padding: 20px;
+        color: white;
+    }
+
+    .form-input {
+        border-radius: 12px;
+        padding: 12px;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s;
+    }
+
+    .form-input:focus {
+        border-color: #4facfe;
+        box-shadow: 0 0 0 3px rgba(79,172,254,0.2);
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .submit-btn {
+        border-radius: 12px;
+        padding: 14px;
+        font-weight: bold;
+        background: linear-gradient(135deg, #36d1dc, #5b86e5);
+        border: none;
+        color: white;
+        transition: 0.3s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+</style>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+
+```
+    <div class="form-card shadow-lg">
+
+        <!-- HEADER -->
+        <div class="form-header">
+            <h4 class="mb-1">📚 Savol yaratish</h4>
+            <small>{{ task.title }}</small>
+        </div>
+
+        <!-- BODY -->
+        <div class="p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- SAVOL -->
+                <div class="mb-4">
+                    <label class="form-label">Savol matni</label><br><br>
+                    <textarea name="text"
+                              class="form-control form-input"
+                              rows="4"
+                              placeholder="Savolni yozing..."
+                              required></textarea>
+                </div><br><br>
+
+                <!-- LEVEL -->
+                <div class="mb-4">
+                    <label class="form-label">Daraja</label><br><br>
+                    <select name="level"
+                            class="form-control form-input"
+                            required>
+                        <option value="">Tanlang</option>
+                        <option value="3">⭐ 3 baholik</option>
+                        <option value="4">⭐⭐ 4 baholik</option>
+                        <option value="5">⭐⭐⭐ 5 baholik</option>
+                    </select>
+                </div><br><br>
+
+                <!-- BUTTON -->
+                <button type="submit" class="submit-btn w-100">
+                    ➕ Savol qo‘shish
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Select2 -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<div class="container py-3">
+
+    <div class="form-card">
+
+        <h5>
+            <i class="fa-solid fa-link"></i>
+            Talabalarni biriktirish
+        </h5>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- TEACHER -->
+            <div class="form-group">
+                <label>
+                    <i class="fa-solid fa-user-tie"></i>
+                    O‘qituvchi
+                </label>
+
+                <select name="teacher_id" id="teacher_select" required>
+                    <option value="">Qidirish...</option>
+                    {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}">
+                            {{ teacher.get_full_name|default:teacher.username }} (@{{ teacher.username }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- STUDENTS -->
+            <div class="form-group">
+
+                <label>
+                    <i class="fa-solid fa-users"></i>
+                    Talabalar
+                </label>
+
+                <!-- SEARCH -->
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="student_search" placeholder="Qidirish...">
+                </div>
+
+                <!-- LIST -->
+                <div class="student-list" id="student_list">
+
+                    {% for student in unassigned_students %}
+                    <label class="student-item">
+                        <input type="checkbox" name="student_ids" value="{{ student.id }}">
+                        <span>
+                            {{ student.get_full_name|default:student.username }}
+                            <small>@{{ student.username }}</small>
+                        </span>
+                    </label>
+                    {% empty %}
+                    <div class="empty">Bo‘sh talabalar yo‘q</div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <button class="submit-btn">
+                <i class="fa-solid fa-check"></i>
+                Saqlash
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function(){
+
+    // SELECT2
+    $('#teacher_select').select2({
+        placeholder: "Qidirish...",
+        width: '100%'
+    });
+
+    // STUDENT SEARCH
+    $("#student_search").on("keyup", function() {
+        var value = $(this).val().toLowerCase();
+        $("#student_list .student-item").filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+        });
+    });
+
+});
+</script>
+
+<style>
+
+/* BACKGROUND */
+body {
+    background: #f5f7fb;
+}
+
+/* CARD */
+.form-card {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+.form-card h5 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 15px;
+}
+
+/* FORM */
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+
+/* SELECT */
+select {
+    width: 100%;
+}
+
+/* SEARCH */
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f9fafb;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    margin-bottom: 8px;
+}
+
+.search-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    background: transparent;
+}
+
+/* STUDENT LIST */
+.student-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+/* ITEM */
+.student-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.student-item:hover {
+    background: #f9fafb;
+}
+
+.student-item small {
+    color: gray;
+    font-size: 11px;
+}
+
+/* BUTTON */
+.submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-1px);
+}
+
+/* EMPTY */
+.empty {
+    text-align: center;
+    font-size: 13px;
+    color: gray;
+    padding: 10px;
+}
+
+</style>
+
+{% endblock %}

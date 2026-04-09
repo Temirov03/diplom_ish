@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="dashboard-header mb-4">
+        <h3>
+            <i class="fa-solid fa-chalkboard-user"></i>
+            O‘qituvchi Paneli
+        </h3>
+
+        <a href="{% url 'create_task' %}" class="create-btn">
+            <i class="fa-solid fa-plus"></i>
+            Vazifa
+        </a>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row mb-4">
+
+        <div class="stat-box">
+            <i class="fa-solid fa-book"></i>
+            <div>
+                <span>Vazifalar</span>
+                <h4>{{ tasks.count|default:"0" }}</h4>
+            </div>
+        </div>
+
+        <div class="stat-box orange">
+            <i class="fa-solid fa-clock"></i>
+            <div>
+                <span>Kutilmoqda</span>
+                <h4>{{ pending_submissions|default:"0" }}</h4>
+            </div>
+        </div>
+
+        <div class="stat-box green">
+            <i class="fa-solid fa-check"></i>
+            <div>
+                <span>Tekshirilgan</span>
+                <h4>{{ checked_submissions|default:"0" }}</h4>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SUBMISSIONS -->
+    <div class="submission-list">
+
+        {% for sub in submissions %}
+        <div class="submission-card">
+
+            <!-- HEADER -->
+            <div class="submission-header">
+
+                <div class="left">
+                    <div class="avatar">
+                        {{ sub.student.username|first|upper }}
+                    </div>
+
+                    <div>
+                        <div class="name">
+                            {{ sub.student.get_full_name|default:sub.student.username }}
+                        </div>
+                        <div class="task">
+                            {{ sub.task.title }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="middle">
+                    {% if sub.is_checked %}
+                        <span class="badge success">
+                            {{ sub.plagiarism_percentage }}%
+                        </span>
+                    {% else %}
+                        <span class="badge pending">
+                            Kutilmoqda
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="right">
+                    <span class="grade">
+                        {{ sub.student.midterm_score|default:"-" }}
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- QA SECTION -->
+            <div class="qa-box">
+
+                {% if sub.qa_list %}
+                    {% for q, a in sub.qa_list %}
+                        <div class="qa-item">
+
+                            <div class="question">
+                                <span class="q-number">{{ forloop.counter }}.</span>
+                                {{ q }}
+                            </div>
+
+                            <div class="answer">
+                                {{ a|default:"❗ Javob yo‘q" }}
+                            </div>
+
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-answer">
+                        ❗ Javob topshirilmagan
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+        {% empty %}
+            <div class="empty">
+                Talabalar yo‘q
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<style>
+
+/* HEADER */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.create-btn {
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+/* STATS */
+.stats-row {
+    display: flex;
+    gap: 10px;
+}
+
+.stat-box {
+    flex: 1;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+}
+
+.orange i { color: #f59e0b; }
+.green i { color: #10b981; }
+
+/* CARD */
+.submission-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+/* HEADER */
+.submission-header {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+/* LEFT */
+.left {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    background: #6366f1;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.name {
+    font-weight: 600;
+}
+
+.task {
+    font-size: 12px;
+    color: gray;
+}
+
+/* BADGE */
+.badge {
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.badge.success {
+    background: #ecfdf5;
+    color: green;
+}
+
+.badge.pending {
+    background: #f3f4f6;
+    color: gray;
+}
+
+/* GRADE */
+.grade {
+    font-weight: bold;
+    background: #f3f4f6;
+    padding: 5px 10px;
+    border-radius: 10px;
+}
+
+/* QA */
+.qa-box {
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+
+.qa-item {
+    margin-bottom: 10px;
+}
+
+.question {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.q-number {
+    color: #6366f1;
+    margin-right: 5px;
+}
+
+.answer {
+    background: #f9fafb;
+    padding: 8px;
+    border-radius: 8px;
+    border-left: 4px solid #6366f1;
+}
+
+/* EMPTY */
+.empty {
+    text-align: center;
+    color: gray;
+}
+
+.no-answer {
+    color: red;
+    font-weight: 500;
+}
+
+</style>
+
+{% endblock %}

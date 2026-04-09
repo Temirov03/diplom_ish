@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-3">
+
+    <!-- HEADER -->
+    <div class="header mb-3">
+        <h5>
+            <i class="fa-solid fa-chalkboard-user"></i>
+            O‘qituvchilar
+        </h5>
+
+        <a href="{% url 'add_teacher' %}" class="add-btn">
+            <i class="fa-solid fa-plus"></i>
+            Qo‘shish
+        </a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+
+        <table class="modern-table">
+
+            <thead>
+                <tr>
+                    <th>O‘qituvchi</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Sana</th>
+                    <th style="text-align: center;">Amal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+
+                    <!-- NAME -->
+                    <td>
+                        <div class="teacher-box">
+                            <div class="avatar">
+                                {{ teacher.username|first|upper }}
+                            </div>
+                            <div class="name">
+                                {{ teacher.get_full_name|default:teacher.username }}
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- USERNAME -->
+                    <td>
+                        <div class="username">
+                            <i class="fa-solid fa-at"></i>
+                            {{ teacher.username }}
+                        </div>
+                    </td>
+
+                    <!-- EMAIL -->
+                    <td>
+                        <div class="email">
+                            <i class="fa-regular fa-envelope"></i>
+                            {{ teacher.email|default:"-" }}
+                        </div>
+                    </td>
+
+                    <!-- DATE -->
+                    <td>
+                        <div class="date">
+                            <i class="fa-regular fa-calendar"></i>
+                            {{ teacher.date_joined|date:"d.m.Y" }}
+                        </div>
+                    </td>
+
+                    <!-- ACTION -->
+                    <td class="action-cell">
+                        <div class="actions">
+
+                            <a href="#" class="edit-btn" title="Tahrirlash">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <a href="#" class="delete-btn" title="O‘chirish"
+                               onclick="return confirm('O‘chirishni tasdiqlaysizmi?')">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+
+                        </div>
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        <i class="fa-regular fa-folder-open"></i>
+                        O‘qituvchilar mavjud emas
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<style>
+
+/* BACKGROUND */
+body {
+    background: #f5f7fb;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h5 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+/* BUTTON */
+.add-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+/* TABLE */
+.table-card {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modern-table th {
+    padding: 12px;
+    font-size: 12px;
+    color: #6b7280;
+    text-align: left;
+}
+
+.modern-table td {
+    padding: 12px;
+    border-top: 1px solid #f1f1f1;
+    vertical-align: middle;
+}
+
+.modern-table tr:hover {
+    background: #f9fafb;
+}
+
+/* TEACHER */
+.teacher-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #6366f1;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* TEXT */
+.username, .email, .date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+/* ACTION FIX */
+.action-cell {
+    text-align: center;
+}
+
+.actions {
+    display: inline-flex;
+    justify-content: flex-end; /* 🔥 asosiy fix */
+    align-items: center;
+    gap: 10px;
+}
+
+/* BUTTON ICON */
+.actions a {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+/* EDIT */
+.edit-btn {
+    color: #3b82f6;
+}
+
+.edit-btn:hover {
+    background: #eff6ff;
+}
+
+/* DELETE */
+.delete-btn {
+    color: #ef4444;
+}
+
+.delete-btn:hover {
+    background: #fef2f2;
+}
+
+/* EMPTY */
+.empty {
+    text-align: center;
+    padding: 20px;
+    color: #9ca3af;
+}
+
+</style>
+
+{% endblock %}

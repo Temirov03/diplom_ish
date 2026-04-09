@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h3>📊 Talaba Hisoboti</h3>
+
+    {% for sub in submissions %}
+    <div class="card p-3 mb-3">
+
+        <h5>{{ sub.student.get_full_name }}</h5>
+
+        <p><b>Plagiarism:</b> {{ sub.plagiarism_percentage }}%</p>
+        <p><b>Modified:</b> {{ sub.minor_changes_percent }}%</p>
+        <p><b>Identical:</b> {{ sub.identical_percent }}%</p>
+        <p><b>Original:</b> {{ sub.original_percent }}%</p>
+
+        <div class="mt-2">
+            <b>AI Izoh:</b>
+            <div class="alert alert-info">
+                {{ sub.ai_comment }}
+            </div>
+        </div>
+
+    </div>
+    {% empty %}
+        <p>Ma'lumot topilmadi</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

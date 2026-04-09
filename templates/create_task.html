@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row justify-content-center mt-5 animate__animated animate__fadeInUp">
+    <div class="col-md-6">
+
+        <div class="card modern-card">
+
+            <!-- HEADER -->
+            <div class="card-header modern-header">
+                <h4>
+                    <i class="fa-solid fa-layer-group"></i>
+                    Yangi vazifa yaratish
+                </h4>
+            </div>
+
+            <!-- BODY -->
+            <div class="card-body p-4">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <!-- TITLE -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-book"></i> Vazifa mavzusi
+                        </label>
+                        <div class="input-box">
+                            <i class="fa-solid fa-pen"></i>
+                            <input type="text" name="title"
+                                   placeholder="Masalan: Django ORM asoslari"
+                                   required>
+                        </div>
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-align-left"></i> Batafsil ma'lumot
+                        </label>
+                        <div class="input-box textarea">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <textarea name="description"
+                                      rows="4"
+                                      placeholder="Vazifa shartlarini yozing..."
+                                      required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- DEADLINE -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-calendar-days"></i> Topshirish muddati
+                        </label>
+                        <div class="input-box">
+                            <i class="fa-regular fa-clock"></i>
+                            <input type="datetime-local"
+                                   name="deadline"
+                                   required>
+                        </div>
+                    </div>
+
+                    <!-- BUTTON -->
+                    <button type="submit" class="submit-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Vazifani e'lon qilish
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+
+/* BACKGROUND */
+body {
+    background: #f5f7fb;
+}
+
+/* CARD */
+.modern-card {
+    border-radius: 18px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.modern-card:hover {
+    transform: translateY(-4px);
+}
+
+/* HEADER */
+.modern-header {
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    padding: 18px;
+    border: none;
+}
+
+.modern-header h4 {
+    margin: 0;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* FORM */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 6px;
+    display: block;
+    color: #374151;
+}
+
+/* INPUT BOX */
+.input-box {
+    display: flex;
+    align-items: center;
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    transition: 0.2s;
+}
+
+.input-box i {
+    color: #6b7280;
+    margin-right: 8px;
+}
+
+.input-box input,
+.input-box textarea {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+}
+
+/* FOCUS */
+.input-box:focus-within {
+    border-color: #6366f1;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+}
+
+/* TEXTAREA */
+.textarea {
+    align-items: flex-start;
+}
+
+/* BUTTON */
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    font-weight: 600;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+</style>
+
+{% endblock %}

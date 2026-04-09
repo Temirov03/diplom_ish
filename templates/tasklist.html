@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- 🔥 FONT AWESOME -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div class="container py-4">
+
+    <!-- ADD BUTTON -->
+    <div class="mb-4">
+        <button class="add-btn" onclick="toggleForm()">
+            <i class="fa-solid fa-plus"></i> Savol qo‘shish
+        </button>
+    </div>
+
+    <!-- FORM -->
+    <div id="formBox" class="form-box">
+        <form method="POST">
+            {% csrf_token %}
+
+            <select name="task_id">
+                {% for task in tasks %}
+                    <option value="{{ task.id }}">{{ task.title }}</option>
+                {% endfor %}
+            </select>
+
+            <textarea name="text" placeholder="Savol yozing"></textarea>
+
+            <select name="level">
+                <option value="3">3 ball</option>
+                <option value="4">4 ball</option>
+                <option value="5">5 ball</option>
+            </select>
+
+            <button class="save-btn">
+                <i class="fa-solid fa-floppy-disk"></i> Saqlash
+            </button>
+        </form>
+    </div>
+
+    <!-- TASKS -->
+    {% for task in tasks %}
+    <div class="task-card">
+
+        <!-- HEADER -->
+        <div class="task-header">
+
+            <div class="task-title" onclick="toggleQuestions({{ task.id }})">
+                {{ task.title }}
+            </div>
+
+            <div class="task-actions">
+
+                <!-- EDIT TASK -->
+                <a href="{% url 'edit_task' task.id %}" class="icon-btn edit-btn" title="Tahrirlash">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+
+                <!-- DELETE TASK -->
+                <a href="{% url 'delete_task' task.id %}" 
+                   class="icon-btn delete-btn"
+                   onclick="return confirm('Mavzuni o‘chirilsinmi?')"
+                   title="O‘chirish">
+                    <i class="fa-solid fa-trash"></i>
+                </a>
+
+                <!-- TOGGLE -->
+                <div class="icon-btn arrow-btn" onclick="toggleQuestions({{ task.id }})">
+                    <i class="fa-solid fa-chevron-right" id="arrow-{{ task.id }}"></i>
+                </div>
+
+            </div>
+
+        </div>
+        <hr>
+        <!-- QUESTIONS -->
+        <div class="questions" id="questions-{{ task.id }}">
+
+            {% for question in task.question_set.all %}
+            <div class="question-item">
+
+                <div class="question-text">
+                    {{ question.text }}
+                    <span class="level">({{ question.level }} ball)</span>
+                </div>
+
+                <div class="actions">
+
+                    <a href="{% url 'edit_question' question.id %}" class="icon-btn edit-btn">
+                        <i class="fa-solid fa-pen"></i>
+                    </a>
+
+                    <a href="{% url 'delete_question' question.id %}" 
+                       class="icon-btn delete-btn"
+                       onclick="return confirm('O‘chirilsinmi?')">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+
+                </div>
+
+            </div><hr>
+            {% empty %}
+                <div class="empty">Savollar yo‘q</div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+<!-- 🔥 STYLE -->
+<style>
+
+.add-btn {
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.form-box {
+    display: none;
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+.form-box textarea,
+.form-box select {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.save-btn {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.task-card {
+    background: white;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;  /* 🔥 MUHIM */
+}
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* 🔥 orasini ochadi */
+}
+
+.task-title {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ICON BUTTON */
+.icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+/* EDIT */
+.edit-btn {
+    color: #2563eb;
+}
+.edit-btn:hover {
+    background: #eff6ff;
+    transform: scale(1.1);
+}
+
+/* DELETE */
+.delete-btn {
+    color: #dc2626;
+}
+.delete-btn:hover {
+    background: #fef2f2;
+    transform: scale(1.1);
+}
+
+/* ARROW */
+.arrow-btn {
+    color: #6b7280;
+}
+.arrow-btn:hover {
+    background: #f3f4f6;
+}
+
+/* QUESTIONS */
+.questions {
+    display: none;
+    padding: 10px 20px;
+}
+
+.question-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;  /* 🔥 vertikalni to‘g‘rilaydi */
+}
+
+.question-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;  /* 🔥 vertikalni to‘g‘rilaydi */
+}
+
+.level {
+    color: gray;
+    font-size: 13px;
+}
+
+.empty {
+    color: gray;
+}
+
+</style>
+
+<!-- 🔥 JS -->
+<script>
+
+function toggleForm() {
+    let box = document.getElementById("formBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+function toggleQuestions(id) {
+    let box = document.getElementById("questions-" + id);
+    let arrow = document.getElementById("arrow-" + id);
+
+    if (box.style.display === "block") {
+        box.style.display = "none";
+        arrow.style.transform = "rotate(0deg)";
+    } else {
+        box.style.display = "block";
+        arrow.style.transform = "rotate(90deg)";
+    }
+}
+
+</script>
+
+{% endblock %}

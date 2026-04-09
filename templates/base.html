@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Student Control{% endblock %}</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            --sidebar-width: 260px;
+            --bg-color: #f4f7fe;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Style */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: var(--primary-gradient);
+            color: white;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 30px;
+        }
+
+        .sidebar-brand i {
+            font-size: 50px;
+        }
+
+        .nav-container {
+            flex-grow: 1;
+            padding: 20px 0;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 25px;
+            margin: 4px 15px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .sidebar .nav-link i {
+            width: 25px;
+            margin-right: 10px;
+        }
+
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background: white;
+            color: #4e73df;
+            font-weight: 600;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        /* Top Header */
+        .top-header {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notif-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 6px;
+        }
+        .notif-dropdown {
+    position: absolute;
+    background: white;
+    width: 250px;
+    top: 40px;
+    right: 0;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    display: none;
+}
+
+.nav-link:hover .notif-dropdown {
+    display: block;
+}
+
+.notif-item {
+    display: block;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-decoration: none;
+    color: black;
+}
+
+.avatar-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    border: 2px solid white;
+    transition: 0.3s;
+}
+
+.avatar-img:hover {
+    transform: scale(1.08);
+}
+
+.notif-item:hover {
+    background: #f5f7fb;
+}
+
+        .badge-soft {
+            background: #eef2ff;
+            color: #4e73df;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .logout-link {
+            color: #ffc107 !important;
+            margin-top: auto;
+            margin-bottom: 20px !important;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 70px; }
+            .sidebar span, .sidebar-brand span { display: none; }
+            .main-content { margin-left: 70px; }
+        }
+    </style>
+</head>
+<body><br>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand"><br>
+
+    {% if user.role == 'admin' %}
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Admin Panel</span>
+
+    {% elif user.role == 'teacher' %}
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <span>O‘qituvchi</span>
+
+    {% elif user.role == 'student' %}
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>O‘quvchi</span>
+
+    {% else %}
+        <i class="fa-solid fa-brain"></i>
+        <span>AI CONTROL</span>
+    {% endif %}
+
+</div>
+
+        <div class="nav-container">
+            <!-- Umumiy Dashboard (Hamma uchun) -->
+            <a href="{% if user.role == 'admin' %}{% url 'admin_dashboard' %}{% elif user.role == 'teacher' %}{% url 'teacher_dashboard' %}{% else %}{% url 'student_dashboard' %}{% endif %}" 
+               class="nav-link {% if request.resolver_match.url_name|slice:':9' == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-th-large"></i> <span>Dashboard</span>
+            </a>
+
+            <!-- ADMIN ROLLARI -->
+            {% if user.role == 'admin' %}
+                <a href="{% url 'teachers_list' %}" class="nav-link {% if 'teachers' in request.path %}active{% endif %}">
+                    <i class="fas fa-chalkboard-teacher"></i> <span>O'qituvchilar</span>
+                </a>
+                <a href="{% url 'my_students' %}" class="nav-link {% if request.resolver_match.url_name == 'my_students' %}active{% endif %}">
+                    <i class="fas fa-users"></i> <span>Mening Talabalarim</span>
+                </a>
+                <a href="{% url 'assign_students' %}" class="nav-link {% if 'assign' in request.path %}active{% endif %}">
+                    <i class="fas fa-link"></i> <span>Biriktirish</span>
+                </a>
+                
+            
+            <!-- TEACHER ROLLARI -->
+            {% elif user.role == 'teacher' %}
+                <a href="{% url 'my_students' %}" class="nav-link {% if request.resolver_match.url_name == 'my_students' %}active{% endif %}">
+                    <i class="fas fa-users"></i> <span>Mening Talabalarim</span>
+                </a>
+                <a href="{% url 'student_list' %}" class="nav-link">
+                    <i class="fas fa-plus-circle"></i> <span>Oraliq Nazorat</span>
+                </a>
+                <!-- SAVOLLAR DROPDOWN -->
+                    <a href="{% url 'task_list' %}" class="nav-link" onclick="toggleMenu()">
+                        <i class="fas fa-question-circle"></i> 
+                        <span>Mavzularga Savollar</span>
+                    </a>
+
+                    <!-- YASHIRIN BLOK -->
+                    <!-- <div id="questionMenu" style="display:none; margin-left:20px;">
+
+                        {% for task in tasks %}
+                            {% if task.id %}
+                                <a href="{% url 'task_questions' task.id %}" class="nav-link">
+                                    <i class="fas fa-dot-circle"></i>
+                                    <span>{{ task.title }}</span>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div> -->
+                </a>
+                <div id="questionList" style="display:none; margin-left:20px;">
+
+                        {% for task in tasks %}
+                            {% if task.id %}
+                                <a href="{% url 'task_questions' task.id %}" class="nav-link">
+                                    <i class="fas fa-dot-circle"></i>
+                                    <span>{{ task.title }}</span>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                <a href="{% url 'create_task' %}" class="nav-link">
+                    <i class="fas fa-plus-circle"></i> <span>Vazifa Yaratish</span>
+                </a>
+            <!-- STUDENT ROLLARI -->
+            {% elif user.role == 'student' %}
+
+                    {% if submission %}
+    
+                        {% if not submission.is_final_submitted %}
+                            <a href="{% url 'final_exam' submission.id %}" class="nav-link">
+                                Yakuniy nazorat
+                            </a>
+                        {% else %}
+                            <span style="color:green;" class="nav-link">✔ Yakuniy topshirilgan</span>
+                        {% endif %}
+
+                    {% else %}
+                        <span style="color:red;">❗ Sizda hali yakuniy nazorat yo‘q</span>
+                    {% endif %}
+        {% endif %}
+
+            <!-- Chiqish tugmasi -->
+            <a href="{% url 'logout' %}" class="nav-link logout-link">
+                <i class="fas fa-sign-out-alt"></i> <span>Chiqish</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <header class="top-header">
+            <h5 class="m-0 fw-bold text-secondary">
+                <i class="fas fa-user-circle me-2 text-primary"></i>
+                Salom, <span class="text-primary">{{ user.username }}</span> 
+                <small class="text-muted fs-6">({{ user.get_role_display }})</small>
+            </h5>
+            <div class="d-flex align-items-center">
+
+    <div class="badge-soft me-3 d-none d-sm-block">
+        <i class="fas fa-calendar-alt me-2"></i>2024-Semestr
+    </div>
+
+    <img src="https://api.dicebear.com/9.x/initials/svg?seed={{ user.username }}" 
+     class="avatar-img">
+
+</div>
+        </header>
+
+        <div class="animate__animated animate__fadeIn">
+            {% block content %}
+            <!-- Sahifa mazmuni -->
+            {% endblock %}
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net"></script>
+    <script>
+        function toggleMenu() {
+            let menu = document.getElementById("questionMenu");
+
+            if (menu.style.display === "none") {
+                menu.style.display = "block";
+            } else {
+                menu.style.display = "none";
+            }
+        }
+    </script>
+    <script>
+        function toggleList() {
+            let menu = document.getElementById("questionList");
+
+            if (menu.style.display === "none") {
+                menu.style.display = "block";
+            } else {
+                menu.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

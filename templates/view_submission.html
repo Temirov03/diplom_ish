@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="report-header mb-4">
+        <div>
+            <h5>📄 Talaba ishlari</h5>
+            <small>{{ student.get_full_name }}</small>
+        </div>
+        <a href="{% url 'my_students' %}" class="back-btn">⬅ Orqaga</a>
+    </div>
+
+    <!-- SUBMISSIONS -->
+    {% for submission in submissions %}
+    <div class="report-card">
+
+        <!-- TOP -->
+        <div class="report-top">
+            <span>Vazifa #{{ forloop.counter }}</span>
+
+            {% if submission.is_checked %}
+                <span class="status success">✔ Tekshirildi</span>
+            {% else %}
+                <span class="status pending">⏳ Tekshirilmagan</span>
+            {% endif %}
+        </div>
+
+        <!-- TEXT -->
+        <div class="report-text">
+            {{ submission.practical_work|linebreaks }}
+
+            <!-- FILE -->
+            {% if submission.file %}
+            <div class="file-box">
+                📎 <a href="{{ submission.file.url }}" target="_blank">
+                    {{ submission.file.name }}
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- BUTTON -->
+            <a href="{% url 'check_plagiarism' submission.id %}" class="check-btn">
+                🔍 AI Tekshirish
+            </a>
+        </div>
+
+        <!-- RESULT -->
+        {% if submission.is_checked %}
+        <div class="report-result">
+
+            <div class="result-box danger">
+                <h4>{{ submission.plagiarism_percentage }}%</h4>
+                <small>Plagiat</small>
+                <div class="progress">
+                    <div class="progress-bar bg-danger" style="width: {{ submission.plagiarism_percentage }}%"></div>
+                </div>
+            </div>
+
+            <div class="result-box warning">
+                <h4>{{ submission.minor_changes_percent }}%</h4>
+                <small>O‘zgartirilgan</small>
+                <div class="progress">
+                    <div class="progress-bar bg-warning" style="width: {{ submission.minor_changes_percent }}%"></div>
+                </div>
+            </div>
+
+            <div class="result-box">
+                <h4>{{ submission.identical_percent }}%</h4>
+                <small>Bir xil</small>
+                <div class="progress">
+                    <div class="progress-bar bg-primary" style="width: {{ submission.identical_percent }}%"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- AI COMMENT -->
+        {% if submission.ai_comment %}
+        <div class="ai-box">
+            <strong>🤖 AI izoh:</strong>
+            <p>{{ submission.ai_comment }}</p>
+
+            <span class="badge bg-success">
+                ✔ Original: {{ submission.original_percent }}%
+            </span>
+        </div>
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+    {% endfor %}
+
+</div>
+
+<style>
+
+body {
+    background: #f4f6fb;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* HEADER */
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.back-btn {
+    text-decoration: none;
+    background: #eef2ff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: #4e73df;
+    font-weight: 600;
+}
+
+/* CARD */
+.report-card {
+    background: white;
+    padding: 18px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+    transition: 0.3s;
+}
+
+.report-card:hover {
+    transform: translateY(-3px);
+}
+
+/* TOP */
+.report-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.status.success { color: green; font-weight: bold; }
+.status.pending { color: orange; font-weight: bold; }
+
+/* TEXT */
+.report-text {
+    background: #f9fbff;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+/* FILE */
+.file-box {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.file-box a {
+    color: #4e73df;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.file-box a:hover {
+    text-decoration: underline;
+}
+
+/* BUTTON */
+.check-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: linear-gradient(135deg, #ff7e5f, #feb47b);
+    color: white;
+    border-radius: 10px;
+    font-size: 13px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.check-btn:hover {
+    transform: scale(1.05);
+}
+
+/* RESULT */
+.report-result {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.result-box {
+    flex: 1;
+    background: #eef2ff;
+    padding: 12px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.result-box.danger { background: #ffe6e6; }
+.result-box.warning { background: #fff3cd; }
+
+/* PROGRESS */
+.progress {
+    height: 6px;
+    margin-top: 6px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* AI BOX */
+.ai-box {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #e8f7ff;
+    font-size: 14px;
+}
+
+.ai-box p {
+    margin: 5px 0;
+}
+
+</style>
+
+{% endblock %}

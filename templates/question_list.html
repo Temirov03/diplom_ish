@@ -1,0 +1,17 @@
+<h2>Savollar ro‘yxati</h2>
+
+<table border="1">
+    <tr>
+        <th>Matn</th>
+        <th>Daraja</th>
+        <th>Task</th>
+    </tr>
+
+    {% for q in questions %}
+    <tr>
+        <td>{{ q.text }}</td>
+        <td>{{ q.level }}</td>
+        <td>{{ q.task.name }}</td>
+    </tr>
+    {% endfor %}
+</table>

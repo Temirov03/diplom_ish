@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-3">
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb-box mb-3">
+        <a href="{% url 'student_dashboard' %}">
+            <i class="fa-solid fa-house"></i>
+        </a>
+        <span>/</span>
+        <span>Vazifa topshirish</span>
+    </div>
+
+    <div class="row g-3">
+
+        <!-- LEFT: TASK INFO -->
+        <div class="col-lg-7">
+            <div class="task-card">
+
+                <div class="task-header">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <h5>{{ task.title }}</h5>
+                </div>
+
+                <p class="task-desc">{{ task.description }}</p>
+
+                <div class="task-meta">
+                    <div>
+                        <i class="fa-solid fa-user"></i>
+                        {{ task.teacher.get_full_name }}
+                    </div>
+
+                    <div class="deadline">
+                        <i class="fa-solid fa-clock"></i>
+                        {{ task.deadline|date:"d.m.Y H:i" }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RIGHT: FORM -->
+        <div class="col-lg-5">
+            <div class="submit-card">
+
+                <h6>
+                    <i class="fa-solid fa-upload"></i>
+                    Ishni yuklash
+                </h6>
+
+                <form method="POST" enctype="multipart/form-data" action="{% url 'submit_task' task.id %}">
+                    {% csrf_token %}
+
+                    <!-- FILE -->
+                    <div class="upload-box" id="drop-area">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Fayl yuklash</p>
+                        <input type="file" name="referat_file" required>
+                        <small>PDF / DOCX</small>
+                    </div>
+
+                    <!-- TEXT -->
+                    <textarea name="practical_work"
+                              placeholder="Yechimingizni yozing..."
+                              required></textarea>
+
+                    <!-- BUTTON -->
+                    <button type="submit" class="submit-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Yuborish
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* BACKGROUND */
+body {
+    background: #f5f7fb;
+}
+
+/* BREADCRUMB */
+.breadcrumb-box {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.breadcrumb-box a {
+    text-decoration: none;
+    color: #3b82f6;
+}
+
+/* TASK CARD */
+.task-card {
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+.task-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.task-desc {
+    font-size: 14px;
+    color: #374151;
+    margin: 10px 0;
+}
+
+/* META */
+.task-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.deadline {
+    color: #ef4444;
+}
+
+/* FORM CARD */
+.submit-card {
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+}
+
+.submit-card h6 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+/* UPLOAD */
+.upload-box {
+    border: 2px dashed #d1d5db;
+    padding: 20px;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    background: #f9fafb;
+    cursor: pointer;
+}
+
+.upload-box:hover {
+    border-color: #3b82f6;
+    background: #eff6ff;
+}
+
+.upload-box i {
+    font-size: 22px;
+    color: #3b82f6;
+}
+
+.upload-box input {
+    display: block;
+    margin: auto;
+    margin-top: 10px;
+}
+
+/* TEXTAREA */
+textarea {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    padding: 10px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+textarea:focus {
+    border-color: #3b82f6;
+    outline: none;
+}
+
+/* BUTTON */
+.submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-1px);
+}
+
+</style>
+
+{% endblock %}  

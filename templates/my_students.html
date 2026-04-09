@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="modern-header mb-4">
+
+        <div>
+            <h5><i class="fa-solid fa-users"></i> Talabalar reestri</h5>
+            <small>{{ students.count }} ta talaba</small>
+        </div>
+
+        {% if request.user.is_superuser or request.user.role == 'admin' %}
+        <a href="{% url 'add_student' %}" class="add-btn">
+            <i class="fa-solid fa-user-plus"></i>
+            Yangi talaba
+        </a>
+        {% endif %}
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="modern-table-wrapper">
+
+        <table class="modern-table">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Talaba</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Sana</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in students %}
+                <tr>
+    <td>{{ forloop.counter }}</td>
+
+    <!-- TALABA -->
+    <td>
+        <div class="student-box">
+            <div class="avatar">
+                {{ student.username|first|upper }}
+            </div>
+            <div>
+                {{ student.get_full_name }}
+            </div>
+        </div>
+    </td>
+
+    <!-- USERNAME -->
+    <td>
+        <i class="fa-solid fa-at"></i>
+        {{ student.username }}
+    </td>
+
+    <!-- EMAIL -->
+    <td>
+        <i class="fa-regular fa-envelope"></i>
+        {{ student.email }}
+    </td>
+
+    <!-- SANA -->
+    <td>
+        <i class="fa-regular fa-calendar"></i>
+        {{ student.date_joined|date:"d/m/Y" }}
+    </td>
+
+    <!-- ACTION -->
+    <td>
+        <a href="{% url 'view_student_submission' student.id %}" class="action-btn">
+            <i class="fa-solid fa-eye"></i>
+            Ochish
+        </a>
+    </td>
+</tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ALERT -->
+{% if messages %}
+<div class="alert-container">
+    {% for message in messages %}
+    <div class="modern-alert alert-{{ message.tags }}">
+        <i class="fa-solid fa-circle-info"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<style>
+
+/* BACKGROUND */
+body {
+    background: #f5f7fb;
+}
+
+.modern-table td,
+.modern-table th {
+    vertical-align: middle;
+}
+
+.student-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.username, .email {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* HEADER */
+.modern-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modern-header h5 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+/* ADD BUTTON */
+.add-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #22c55e, #4ade80);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.add-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* TABLE */
+.modern-table-wrapper {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* HEADER */
+.modern-table thead {
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+}
+
+.modern-table th {
+    padding: 14px;
+    font-size: 13px;
+}
+
+/* BODY */
+.modern-table td {
+    padding: 14px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+/* ROW HOVER */
+.modern-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+/* STUDENT */
+.student-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #6366f1;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* TEXT */
+.username, .email {
+    color: #4b5563;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ACTION BUTTON */
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #3b82f6;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.action-btn:hover {
+    background: #2563eb;
+}
+
+/* EMPTY */
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #9ca3af;
+}
+
+/* ALERT */
+.alert-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+}
+
+.modern-alert {
+    background: white;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+</style>
+
+<script>
+setTimeout(() => {
+    document.querySelectorAll('.modern-alert').forEach(el => el.remove());
+}, 3000);
+</script>
+
+{% endblock %}

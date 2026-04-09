@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .question-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .question-item a {
+        margin-left: 10px;
+        text-decoration: none;
+    }
+</style>
+
+<div class="container py-4">
+    <h4>Savolni tahrirlash</h4>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <textarea name="text" class="form-control mb-2">{{ question.text }}</textarea>
+
+        <select name="level" class="form-control mb-2">
+            <option value="3" {% if question.level == 3 %}selected{% endif %}>3 ball</option>
+            <option value="4" {% if question.level == 4 %}selected{% endif %}>4 ball</option>
+            <option value="5" {% if question.level == 5 %}selected{% endif %}>5 ball</option>
+        </select>
+
+        <button class="btn btn-success">Saqlash</button>
+    </form>
+</div>
+
+{% endblock %}

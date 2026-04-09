@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .form-wrapper {
+        max-width: 500px;
+        margin: 60px auto;
+    }
+
+    .card-custom {
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        border: none;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        color: white;
+        text-align: center;
+        padding: 25px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        font-size: 15px;
+        transition: 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 8px rgba(78,115,223,0.3);
+    }
+
+    .btn-custom {
+        width: 100%;
+        padding: 12px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        border: none;
+        color: white;
+        font-weight: bold;
+        transition: 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+</style>
+
+<div class="form-wrapper">
+    <div class="card card-custom">
+
+        <div class="card-header">
+            <i class="fas fa-user-plus me-2"></i>
+            Yangi o‘qituvchi qo‘shish
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn-custom">
+                    <i class="fas fa-save me-2"></i>
+                    O‘qituvchini saqlash
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
