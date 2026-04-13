@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="card-box">
+
+        <h3>Yakuniy test yuklash</h3>
+        <p>Fayl ichida faqat savollar bo'ladi. Darajani o'qituvchi pastda tanlab saqlaydi.</p>
+
+        <div class="format-box">
+            <h5>Fayl formati</h5>
+            <p><b>TXT va DOCX uchun bir xil format ishlaydi.</b></p>
+            <p>Har bir savol alohida blok bo'lsin va savollar orasida 1 ta bo'sh qator qoldiring.</p>
+            <p>Tartib qat'iy: Savol -> A/B/C/D -> ANSWER</p>
+
+<pre>
+Savol: 2+2 nechiga teng?
+A) 3
+B) 4
+C) 5
+D) 6
+ANSWER: B
+
+Savol: Python nima?
+A) Dasturlash tili
+B) Operatsion tizim
+C) Kompilyator
+D) Ma'lumotlar bazasi
+ANSWER: A
+</pre>
+
+
+            <h6 style="margin-top:12px;">DOCX yozish qoidasi</h6>
+            <ul style="margin-bottom:0;">
+                <li>Har qatorni alohida satrda yozing.</li>
+                <li>ANSWER faqat bitta harf bo'lsin: A, B, C yoki D.</li>
+                <li>Ikki savol orasida kamida bitta bo'sh satr qoldiring.</li>
+                <li>Noto'g'ri yozilgan savol bloklari tizim tomonidan o'qilmaydi.</li>
+            </ul>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label>Test darajasini tanlang</label>
+            <select name="level" required>
+                <option value="">Darajani tanlang</option>
+                <option value="3">3-ball</option>
+                <option value="4">4-ball</option>
+                <option value="5">5-ball</option>
+            </select>
+
+            <label>Test fayl yuklang (.txt yoki .docx)</label>
+            <input type="file" name="file" accept=".txt,.docx" required>
+
+            <button type="submit">
+                Yuklash
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+
+.card-box {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.format-box {
+    background: #f9fafb;
+    border-left: 4px solid #6366f1;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+pre {
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+</style>
+
+{% endblock %}

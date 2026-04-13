@@ -47,15 +47,34 @@
     <div class="col-lg-8">
 
         <!-- 🔥 YAKUNIY NAZORAT -->
-        {% if submission and submission.final_questions %}
+        {% if can_take_final %}
         <div class="ai-card mb-3">
-            <div >
-                Sizning vazifalaringiz !!!
+            <div>
+                Yakuniy nazorat mavjud
             </div>
+            {% if submission %}
+                {% if submission.is_final_submitted %}
+                    <a href="#final-result" class="ai-link">Natijani ko'rish</a>
+                {% else %}
+                    <a href="{% url 'final_exam' submission.id %}" class="ai-link">Imtihonni boshlash</a>
+                {% endif %}
+            {% endif %}
         </div>
         {% else %}
         <div class="ai-card danger mb-3">
             ❗ Sizda hali yakuniy nazorat yo‘q
+        </div>
+        {% endif %}
+
+        {% if submission and submission.is_final_submitted %}
+        <div class="result-card mb-3" id="final-result">
+            <div class="result-title">Yakuniy test natijasi</div>
+            <div class="result-score">
+                {{ submission.final_score|default:0 }} / {{ submission.final_total|default:0 }}
+            </div>
+            {% if final_percent is not None %}
+            <div class="result-percent">{{ final_percent }}%</div>
+            {% endif %}
         </div>
         {% endif %}
 
@@ -165,11 +184,45 @@
     border-radius: 12px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
 }
 
 .ai-card.danger {
     background: #fee2e2;
     color: red;
+}
+
+.ai-link {
+    color: #0f172a;
+    background: #ffffff;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.result-card {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.result-title {
+    font-size: 13px;
+    color: #065f46;
+}
+
+.result-score {
+    font-size: 24px;
+    font-weight: 700;
+    color: #047857;
+}
+
+.result-percent {
+    font-size: 13px;
+    color: #065f46;
 }
 
 /* TASK CARD */

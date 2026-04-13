@@ -6,21 +6,25 @@ from django.db.models import Avg
 from django.utils import timezone
 from datetime import timedelta
 import random
-
-import json
-from django.shortcuts import get_object_or_404, redirect
-from .models import Submission
-from .utils import check_plagiarism_ai
-
-from .models import User, Task, Submission, Notification, Question
+from .models import User, Task, Submission, Notification, Question, TestFile
 from .forms import TeacherCreationForm, StudentCreationForm
-from .utils import generate_questions
+from .utils import check_plagiarism_ai, generate_questions, get_test_for_student, parse_test_file
 
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+try:
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+except ImportError:
+    TfidfVectorizer = None
+    cosine_similarity = None
 
-import PyPDF2
-from docx import Document
+try:
+    import PyPDF2
+except ImportError:
+    PyPDF2 = None
+try:
+    from docx import Document
+except ImportError:
+    Document = None
 
 
 def notifications(request):
@@ -32,41 +36,6 @@ def notifications(request):
             )
         }
     return {}
-
-@login_required
-def final_exam(request, submission_id):
-    submission = get_object_or_404(Submission, id=submission_id)
-
-    if submission.student != request.user:
-        return redirect('student_dashboard')
-
-    # 🔒 AGAR ALLAQACHON TOPSHIRGAN BO‘LSA
-    if submission.is_final_submitted:
-        messages.warning(request, "Siz allaqachon yakuniy nazoratni topshirgansiz!")
-        return redirect('student_dashboard')
-
-    # savollarni ajratish
-    questions_list = []
-    if submission.final_questions:
-        questions_list = [
-            q.strip() for q in submission.final_questions.split("\n") if q.strip()
-        ]
-
-    # 🔥 SUBMIT
-    if request.method == "POST":
-        answers = request.POST.getlist("answers")
-
-        submission.final_answer = answers
-        submission.is_final_submitted = True  # 🔥 MUHIM
-        submission.save()
-
-        messages.success(request, "Yakuniy nazorat topshirildi!")
-        return redirect('student_dashboard')
-
-    return render(request, 'final_exam.html', {
-        'submission': submission,
-        'questions_list': questions_list
-    })
 
 
 
@@ -85,6 +54,12 @@ def generate_final_questions(request):
             questions = generate_questions(score)
 
             submission.final_questions = "\n".join(questions)
+            # Qayta generatsiyada yakuniy holatini qayta ochamiz
+            submission.is_final_submitted = False
+            submission.final_submitted = False
+            submission.final_answer = None
+            submission.final_score = None
+            submission.final_total = None
             submission.save()
 
             # 🔔 notification
@@ -101,6 +76,72 @@ def generate_final_questions(request):
     return redirect('student_list')
 
 
+@login_required
+def final_exam(request, submission_id):
+    submission = get_object_or_404(Submission, id=submission_id)
+    session_key = f"questions_{submission_id}"
+
+    # 🔒 Faqat o‘z submissioniga kiradi
+    if submission.student != request.user:
+        messages.error(request, "Ruxsat yo‘q!")
+        return redirect('student_dashboard')
+
+    # 🔒 Qayta topshirish blok
+    if submission.is_final_submitted:
+        messages.warning(request, "Siz allaqachon yakuniy nazoratni topshirgansiz!")
+        return redirect('student_dashboard')
+
+    if submission.final_deadline and timezone.now() > submission.final_deadline:
+        messages.error(request, "Yakuniy nazorat muddati tugagan!")
+        return redirect('student_dashboard')
+
+    # 🔥 AGAR POST BO‘LSA (test yuborildi)
+    if request.method == "POST":
+        questions = request.session.get(session_key, [])
+
+        if not questions:
+            messages.error(request, "Savollar topilmadi!")
+            return redirect('student_dashboard')
+
+        score = 0
+        submitted_answers = []
+
+        for i, q in enumerate(questions, start=1):
+            user_answer = (request.POST.get(f"q{i}") or "").strip().upper()
+            submitted_answers.append(user_answer)
+
+            if user_answer and user_answer == (q.get("answer") or "").strip().upper():
+                score += 1
+
+        # 🔥 SAQLASH
+        submission.final_score = score
+        submission.final_total = len(questions)
+        submission.final_answer = submitted_answers
+        submission.is_final_submitted = True
+        submission.save()
+
+        # sessionni tozalaymiz
+        if session_key in request.session:
+            del request.session[session_key]
+
+        messages.success(request, f"Natija: {score}/{len(questions)}")
+        return redirect('student_dashboard')
+
+    # 🔥 AGAR GET BO‘LSA (testni chiqaramiz)
+    questions = get_test_for_student(request.user)
+
+    if not questions:
+        messages.error(request, "Siz uchun test topilmadi!")
+        return redirect('student_dashboard')
+
+    # 🔥 sessionga saqlaymiz
+    request.session[session_key] = questions
+
+    return render(request, 'test_exam.html', {
+        'questions': questions,
+        'submission': submission
+    })
+
 
 
 def question_list(request):
@@ -116,7 +157,11 @@ def task_questions(request, task_id):
     })
 
 
+@login_required
 def task_list(request):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     if request.method == "POST":
         task_id = request.POST.get('task_id')
         text = request.POST.get('text')
@@ -140,7 +185,11 @@ def task_list(request):
     })
 
 
+@login_required
 def create_question(request, task_id):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     task = get_object_or_404(Task, id=task_id)
 
     if request.method == "POST":
@@ -174,25 +223,32 @@ def generate_exam_questions(submission):
     return questions[:5]  # 5 ta savol
 
 
+@login_required
 def check_plagiarism(request, pk):
+    if request.user.role not in ['teacher', 'admin'] and not request.user.is_superuser:
+        return redirect('login')
+
     submission = get_object_or_404(Submission, id=pk)
 
     text = submission.practical_work or ""
 
-    if submission.file:
+    source_file = submission.referat_file or submission.file
+
+    if source_file:
         try:
-            file_path = submission.file.path
+            file_path = source_file.path
 
             if file_path.endswith(".pdf"):
-                from PyPDF2 import PdfReader
-                reader = PdfReader(file_path)
-                for page in reader.pages:
-                    text += page.extract_text() or ""
+                if PyPDF2:
+                    from PyPDF2 import PdfReader
+                    reader = PdfReader(file_path)
+                    for page in reader.pages:
+                        text += page.extract_text() or ""
 
             elif file_path.endswith(".docx"):
-                from docx import Document
-                doc = Document(file_path)
-                text += "\n".join([p.text for p in doc.paragraphs])
+                if Document:
+                    doc = Document(file_path)
+                    text += "\n".join([p.text for p in doc.paragraphs])
 
         except Exception as e:
             print("FILE ERROR:", e)
@@ -211,7 +267,53 @@ def check_plagiarism(request, pk):
     # 🔥 ENG MUHIM
     return redirect('view_student_submission', student_id=submission.student.id)
 
-def get_local_analysis(new_text, user_id, task_id):
+
+@login_required
+def upload_test_file(request):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
+    if request.method == "POST":
+        level = request.POST.get("level")
+        file = request.FILES.get("file")
+
+        try:
+            level = int(level)
+        except (TypeError, ValueError):
+            messages.error(request, "Darajani to‘g‘ri tanlang (3/4/5).")
+            return redirect('upload_test')
+
+        if level not in [3, 4, 5]:
+            messages.error(request, "Daraja faqat 3, 4 yoki 5 bo‘lishi kerak.")
+            return redirect('upload_test')
+
+        if not file:
+            messages.error(request, "Test faylni tanlang.")
+            return redirect('upload_test')
+
+        test_file = TestFile.objects.create(
+            teacher=request.user,
+            file=file,
+            level=level
+        )
+
+        parsed_questions = parse_test_file(test_file.file.path)
+
+        if not parsed_questions:
+            test_file.delete()
+            messages.error(request, "Faylda to‘g‘ri formatda savollar topilmadi.")
+            return redirect('upload_test')
+
+        messages.success(request, "Test fayl muvaffaqiyatli saqlandi.")
+        return redirect('teacher_dashboard')
+
+    return render(request, 'upload_test.html')
+
+
+def get_local_analysis(new_text, _user_id, task_id):
+    if not TfidfVectorizer or not cosine_similarity:
+        return {"total": 0, "minor": 0, "identical": 0}
+
     submissions = Submission.objects.filter(task_id=task_id)
 
     texts = []
@@ -281,7 +383,11 @@ def logout_view(request):
 # blog/views.py
 
 
+@login_required
 def save_grades(request):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     if request.method == "POST":
 
         for key, value in request.POST.items():
@@ -300,7 +406,11 @@ def save_grades(request):
 
 
 
+@login_required
 def students_list(request):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     # Faqat o'qituvchiga biriktirilgan talabalarni olish (to'g'rirog'i)
     students = User.objects.filter(
         role='student',
@@ -311,21 +421,8 @@ def students_list(request):
 
 # AI orqali plagiatni tekshirish funksiyasi
 def check_plagiarism_with_ai(content):
-    try:
-        openai.api_key = "SIZNING_OPENAI_API_KEYINGIZ"
-        response = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo",
-            messages=[
-                {"role": "system", "content": "Sen plagiat tekshiruvchi mutaxassisman. Matnni tahlil qil va uning originallik darajasini (foizda) faqat raqam bilan qaytar (0-100)."},
-                {"role": "user", "content": f"Ushbu matn qanchalik original: {content[:3000]}"} # Limit uchun kesib olamiz
-            ],
-            temperature=0
-        )
-        original_percent = int(response.choices[0].message['content'].strip())
-        return 100 - original_percent # Plagiat foizi = 100 - originallik
-    except Exception as e:
-        print(f"AI Xatosi: {e}")
-        return 0
+    data = check_plagiarism_ai(content)
+    return data.get("plagiarism", 0)
 
 @login_required
 def check_submission(request, submission_id):
@@ -336,11 +433,13 @@ def check_submission(request, submission_id):
 
         # 🔥 BAHO QO‘YILADI
         submission.midterm_score = grade
+        submission.student.midterm_score = grade
 
         # 🔥 DEADLINE BERILADI
         submission.final_deadline = timezone.now() + timedelta(days=2)
 
         submission.save()
+        submission.student.save(update_fields=["midterm_score"])
 
         # 🔔 NOTIFICATION YARATILADI
         Notification.objects.create(
@@ -462,11 +561,23 @@ def student_dashboard(request):
     # 🔥 HAMMA submission
     submissions = Submission.objects.filter(student=request.user)
 
-    # 🔥 FAQAT YAKUNIY SAVOLI BOR submission
-    submission = Submission.objects.filter(
-        student=request.user,
-        final_questions__isnull=False
-    ).last()
+    # Studentning oxirgi submissioni (yakuniy shu submissionga biriktiriladi)
+    submission = submissions.order_by('-id').first()
+
+    teacher = request.user.teacher
+    score = request.user.midterm_score
+    has_test_file = bool(
+        teacher and score in [3, 4, 5]
+        and TestFile.objects.filter(teacher=teacher, level=score).exists()
+    )
+
+    can_take_final = bool(
+        submission and (
+            submission.final_deadline
+            or submission.final_questions
+            or has_test_file
+        )
+    )
 
     # 🔥 topshirilgan tasklar
     submitted_task_ids = submissions.values_list('task_id', flat=True)
@@ -479,10 +590,16 @@ def student_dashboard(request):
     else:
         tasks = []
 
+    final_percent = None
+    if submission and submission.is_final_submitted and submission.final_total:
+        final_percent = round((submission.final_score or 0) * 100 / submission.final_total, 1)
+
     return render(request, 'student_dashboard.html', {
         'tasks': tasks,
         'submissions': submissions,
         'submission': submission,  # 🔥 ENG MUHIM
+        'can_take_final': can_take_final,
+        'final_percent': final_percent,
         'submitted_task_ids': submitted_task_ids,
         'now': timezone.now()
     })
@@ -491,7 +608,11 @@ def student_dashboard(request):
 
 
 
+@login_required
 def edit_task(request, id):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     task = get_object_or_404(Task, id=id)
 
     if request.method == "POST":
@@ -510,7 +631,11 @@ def edit_task(request, id):
     })
 
 
+@login_required
 def delete_task(request, id):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     task = get_object_or_404(Task, id=id)
 
     task.delete()
@@ -559,7 +684,7 @@ def teacher_dashboard(request):
         if sub.student.id not in unique_submissions:
             unique_submissions[sub.student.id] = sub
 
-    submissions = unique_submissions.values()
+    submissions = list(unique_submissions.values())
 
     # 🔥 ENG MUHIM QO‘SHILGAN QISM
     for sub in submissions:
@@ -581,6 +706,7 @@ def teacher_dashboard(request):
 
 
 
+@login_required
 def add_teacher(request):
     if request.user.role != 'admin':
         return redirect('login')
@@ -677,11 +803,15 @@ def extract_text_from_file(file):
 
     try:
         if ext == 'pdf':
+            if not PyPDF2:
+                return ""
             reader = PyPDF2.PdfReader(file)
             for page in reader.pages:
                 text += page.extract_text() or ""
 
         elif ext == 'docx':
+            if not Document:
+                return ""
             doc = Document(file)
             text = " ".join([p.text for p in doc.paragraphs])
 
@@ -696,6 +826,9 @@ def extract_text_from_file(file):
 
 def calculate_plagiarism(new_text):
     """Bazadagi barcha ishlar bilan solishtirish"""
+    if not TfidfVectorizer or not cosine_similarity:
+        return 0
+
     # Bazadagi barcha amaliy ishlar va referat matnlarini olish
     existing_submissions = Submission.objects.exclude(practical_work="").values_list('practical_work', flat=True)
     
@@ -718,7 +851,11 @@ def calculate_plagiarism(new_text):
     return round(max(similarities) * 100, 2)
 
 
+@login_required
 def edit_question(request, id):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     question = get_object_or_404(Question, id=id)
 
     if request.method == "POST":
@@ -729,7 +866,11 @@ def edit_question(request, id):
 
     return render(request, 'edit_question.html', {'question': question})
 
+@login_required
 def delete_question(request, id):
+    if request.user.role != 'teacher':
+        return redirect('login')
+
     question = get_object_or_404(Question, id=id)
     question.delete()
     return redirect('task_list')

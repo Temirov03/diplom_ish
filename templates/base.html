@@ -233,20 +233,10 @@
                         <i class="fas fa-question-circle"></i> 
                         <span>Mavzularga Savollar</span>
                     </a>
-
-                    <!-- YASHIRIN BLOK -->
-                    <!-- <div id="questionMenu" style="display:none; margin-left:20px;">
-
-                        {% for task in tasks %}
-                            {% if task.id %}
-                                <a href="{% url 'task_questions' task.id %}" class="nav-link">
-                                    <i class="fas fa-dot-circle"></i>
-                                    <span>{{ task.title }}</span>
-                                </a>
-                            {% endif %}
-                        {% endfor %}
-
-                    </div> -->
+                    <a href="{% url 'upload_test' %}" class="nav-link {% if request.resolver_match.url_name == 'upload_test' %}active{% endif %}">
+    <i class="fas fa-file-upload"></i> 
+    <span>Yakuniy test tuzish</span>
+</a>
                 </a>
                 <div id="questionList" style="display:none; margin-left:20px;">
 
@@ -266,19 +256,38 @@
             <!-- STUDENT ROLLARI -->
             {% elif user.role == 'student' %}
 
-                    {% if submission %}
-    
-                        {% if not submission.is_final_submitted %}
-                            <a href="{% url 'final_exam' submission.id %}" class="nav-link">
-                                Yakuniy nazorat
-                            </a>
-                        {% else %}
-                            <span style="color:green;" class="nav-link">✔ Yakuniy topshirilgan</span>
-                        {% endif %}
+                   {% if submission and can_take_final %}
 
-                    {% else %}
-                        <span style="color:red;">❗ Sizda hali yakuniy nazorat yo‘q</span>
-                    {% endif %}
+    <div class="final-box">
+
+        {% if not submission.is_final_submitted %}
+
+            <a href="{% url 'final_exam' submission.id %}" class="final-btn">
+                <i class="fas fa-file-alt"></i>
+                Yakuniy testni boshlash
+            </a>
+
+        {% else %}
+
+            <div class="final-done">
+                <i class="fas fa-check-circle"></i>
+                Yakuniy topshirilgan
+            </div>
+            <a href="{% url 'student_dashboard' %}#final-result" class="final-result-link">
+                Natijani ko'rish
+            </a>
+
+        {% endif %}
+
+    </div>
+
+{% else %}
+
+    <div class="final-error">
+        ❗ Sizda hali yakuniy nazorat mavjud emas
+    </div>
+
+{% endif %}
         {% endif %}
 
             <!-- Chiqish tugmasi -->
@@ -339,5 +348,53 @@
             }
         }
     </script>
+    <style>
+        .final-box {
+    margin: 15px 0;
+}
+
+.final-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.final-btn:hover {
+    transform: translateY(-2px);
+}
+
+.final-done {
+    background: #ecfdf5;
+    color: #059669;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.final-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.final-result-link {
+    display: inline-flex;
+    margin-top: 8px;
+    background: #ffffff;
+    color: #1d4ed8;
+    padding: 8px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+}
+    </style>
 </body>
 </html>

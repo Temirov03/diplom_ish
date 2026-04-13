@@ -28,15 +28,31 @@
             {% endif %}
         </div>
 
+        {% if submission.is_final_submitted and submission.final_total %}
+        <div class="final-result-box">
+            <div>
+                <strong>Yakuniy test natijasi:</strong>
+                {{ submission.final_score|default:0 }}/{{ submission.final_total }}
+            </div>
+            <span class="final-percent-badge">
+                {% widthratio submission.final_score submission.final_total 100 %}%
+            </span>
+        </div>
+        {% endif %}
+
         <!-- TEXT -->
         <div class="report-text">
             {{ submission.practical_work|linebreaks }}
 
             <!-- FILE -->
-            {% if submission.file %}
+            {% if submission.referat_file %}
             <div class="file-box">
-                📎 <a href="{{ submission.file.url }}" target="_blank">
-                    {{ submission.file.name }}
+                <a href="{{ submission.referat_file.url }}" target="_blank" class="download-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" style="margin-right:6px;">
+                        <path d="M.5 9.9v3.6A1.5 1.5 0 0 0 2 15h12a1.5 1.5 0 0 0 1.5-1.5V9.9h-1v3.6a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5V9.9h-1z"/>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3-.708-.708L8.5 10.293V1h-1v9.293L5.354 8.146l-.708.708 3 3z"/>
+                    </svg>
+                    {{ submission.referat_file.name }}
                 </a>
             </div>
             {% endif %}
@@ -114,6 +130,7 @@ body {
     box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
 
+
 .back-btn {
     text-decoration: none;
     background: #eef2ff;
@@ -147,6 +164,26 @@ body {
 
 .status.success { color: green; font-weight: bold; }
 .status.pending { color: orange; font-weight: bold; }
+
+.final-result-box {
+    margin-bottom: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #065f46;
+}
+
+.final-percent-badge {
+    background: #d1fae5;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+}
 
 /* TEXT */
 .report-text {

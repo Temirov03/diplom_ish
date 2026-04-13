@@ -83,12 +83,35 @@
                 </div>
 
                 <div class="right">
-                    <span class="grade">
-                        {{ sub.student.midterm_score|default:"-" }}
-                    </span>
+                    <div class="score-box">
+                        <small>Oraliq</small>
+                        <span class="grade midterm">
+                            {{ sub.student.midterm_score|default:sub.midterm_score|default:"-" }}
+                        </span>
+                    </div>
+                    <div class="score-box">
+                        <small>Yakuniy</small>
+                        <span class="grade final">
+                            {% if sub.is_final_submitted and sub.final_total %}
+                                {{ sub.final_score|default:0 }}/{{ sub.final_total }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </span>
+                    </div>
                 </div>
 
             </div>
+
+            {% if sub.is_final_submitted and sub.final_total %}
+            <div class="final-result">
+                <span class="final-label">Yakuniy natija:</span>
+                <strong>{{ sub.final_score|default:0 }}/{{ sub.final_total }}</strong>
+                <span class="final-percent">
+                    {% widthratio sub.final_score sub.final_total 100 %}%
+                </span>
+            </div>
+            {% endif %}
 
             <!-- QA SECTION -->
             <div class="qa-box">
@@ -231,6 +254,59 @@
     background: #f3f4f6;
     padding: 5px 10px;
     border-radius: 10px;
+}
+
+.right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.score-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.score-box small {
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.grade.midterm {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.grade.final {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.final-result {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.final-label {
+    font-size: 13px;
+}
+
+.final-percent {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+    background: #d1fae5;
+    padding: 2px 8px;
+    border-radius: 999px;
 }
 
 /* QA */

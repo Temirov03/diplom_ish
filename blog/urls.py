@@ -43,6 +43,10 @@ urlpatterns = [
     path('final-entry/', views.final_exam_entry, name='final_exam_entry'),
     path('edit-task/<int:id>/', views.edit_task, name='edit_task'),
     path('delete-task/<int:id>/', views.delete_task, name='delete_task'),
+    path('final-exam/<int:submission_id>/', views.final_exam, name='final_exam'),
+
+    # 📂 TEST FILE UPLOAD
+    path('upload-test/', views.upload_test_file, name='upload_test'),
 
     
     # --- ADMIN FUNKSIYALARI ---

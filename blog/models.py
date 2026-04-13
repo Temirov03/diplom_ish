@@ -52,11 +52,20 @@ class Submission(models.Model):
     midterm_score = models.IntegerField(default=0)  # oraliq
     final_questions = models.TextField(blank=True, null=True)  # AI savollar
     final_answer = models.JSONField(null=True, blank=True)
+    final_score = models.IntegerField(null=True, blank=True)
+    final_total = models.IntegerField(null=True, blank=True)
     final_deadline = models.DateTimeField(null=True, blank=True)
     final_started = models.BooleanField(default=False)
     final_submitted = models.BooleanField(default=False)
     is_final_submitted = models.BooleanField(default=False)
 
+
+
+class TestFile(models.Model):
+    teacher = models.ForeignKey(User, on_delete=models.CASCADE)
+    file = models.FileField(upload_to='tests/')
+    level = models.IntegerField(choices=[(3, '3 ball'), (4, '4 ball'), (5, '5 ball')], default=3)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 # models.py
 
