@@ -20,6 +20,10 @@
             --bg-color: #f4f7fe;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Poppins', sans-serif;
             background-color: var(--bg-color);
@@ -93,6 +97,7 @@
             margin-left: var(--sidebar-width);
             padding: 30px;
             min-height: 100vh;
+            width: calc(100% - var(--sidebar-width));
         }
 
         /* Top Header */
@@ -168,10 +173,116 @@
             margin-bottom: 20px !important;
         }
 
+        .mobile-menu-btn {
+            display: none;
+            border: none;
+            background: #eef2ff;
+            color: #224abe;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.35);
+            z-index: 900;
+        }
+
+        .main-content table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .main-content img,
+        .main-content video,
+        .main-content iframe {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .main-content input,
+        .main-content select,
+        .main-content textarea,
+        .main-content button {
+            max-width: 100%;
+        }
+
         @media (max-width: 992px) {
-            .sidebar { width: 70px; }
-            .sidebar span, .sidebar-brand span { display: none; }
-            .main-content { margin-left: 70px; }
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+            }
+
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            .sidebar .nav-link span,
+            .sidebar-brand span {
+                display: inline;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 16px;
+            }
+
+            .top-header {
+                padding: 12px 14px;
+                margin-bottom: 16px;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .top-header h5 {
+                margin: 0;
+                font-size: 15px;
+                line-height: 1.4;
+                word-break: break-word;
+            }
+
+            .avatar-img {
+                width: 52px;
+                height: 52px;
+            }
+
+            .sidebar-overlay {
+                display: block;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.2s ease;
+            }
+
+            body.sidebar-open .sidebar-overlay {
+                opacity: 1;
+                pointer-events: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .badge-soft {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
         }
     </style>
 </head>
@@ -296,10 +407,14 @@
             </a>
         </div>
     </div>
+    <div class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
 
     <!-- Main Content Area -->
     <div class="main-content">
         <header class="top-header">
+            <button class="mobile-menu-btn" type="button" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
             <h5 class="m-0 fw-bold text-secondary">
                 <i class="fas fa-user-circle me-2 text-primary"></i>
                 Salom, <span class="text-primary">{{ user.username }}</span> 
@@ -328,7 +443,7 @@
     <script src="https://cdn.jsdelivr.net"></script>
     <script>
         function toggleMenu() {
-            let menu = document.getElementById("questionMenu");
+            let menu = document.getElementById("questionList");
 
             if (menu.style.display === "none") {
                 menu.style.display = "block";
@@ -347,6 +462,23 @@
                 menu.style.display = "none";
             }
         }
+    </script>
+    <script>
+        function toggleSidebar(forceState) {
+            if (typeof forceState === "boolean") {
+                document.body.classList.toggle("sidebar-open", forceState);
+                return;
+            }
+            document.body.classList.toggle("sidebar-open");
+        }
+
+        document.querySelectorAll(".sidebar .nav-link").forEach(function(link) {
+            link.addEventListener("click", function() {
+                if (window.innerWidth <= 992) {
+                    document.body.classList.remove("sidebar-open");
+                }
+            });
+        });
     </script>
     <style>
         .final-box {

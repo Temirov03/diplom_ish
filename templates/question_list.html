@@ -1,17 +1,54 @@
-<h2>Savollar ro‘yxati</h2>
+<h2>Savollar ro'yxati</h2>
 
-<table border="1">
-    <tr>
-        <th>Matn</th>
-        <th>Daraja</th>
-        <th>Task</th>
-    </tr>
+<div class="question-table-wrap">
+    <table class="question-table">
+        <thead>
+            <tr>
+                <th>Matn</th>
+                <th>Daraja</th>
+                <th>Task</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for q in questions %}
+            <tr>
+                <td>{{ q.text }}</td>
+                <td>{{ q.level }}</td>
+                <td>{{ q.task.name }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 
-    {% for q in questions %}
-    <tr>
-        <td>{{ q.text }}</td>
-        <td>{{ q.level }}</td>
-        <td>{{ q.task.name }}</td>
-    </tr>
-    {% endfor %}
-</table>
+<style>
+    .question-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .question-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+        background: #fff;
+    }
+
+    .question-table th,
+    .question-table td {
+        border: 1px solid #dbe1ea;
+        padding: 10px 12px;
+        text-align: left;
+    }
+
+    .question-table th {
+        background: #f4f7fe;
+    }
+
+    @media (max-width: 600px) {
+        .question-table {
+            min-width: 420px;
+        }
+    }
+</style>
